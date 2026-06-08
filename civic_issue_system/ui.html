@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CivicAI — Issue Reporting System</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f0e8;--bg2:#ede7d9;--bg3:#e2d9c8;
+  --ink:#1c1a15;--ink2:#4a4535;--muted:#8c8470;
+  --accent:#d4501a;--accent2:#e8722a;
+  --green:#2d7a4f;--blue:#1a5fa8;--amber:#c48a00;
+  --red:#b91c1c;--purple:#6b3fa0;
+  --card:#ffffff;--border:#d6cfc0;
+  --shadow:0 2px 12px rgba(28,26,21,.08);
+}
+html,body{min-height:100%;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink)}
+
+/* ── NAV ── */
+nav{background:var(--ink);padding:0 2.5rem;display:flex;align-items:center;
+    justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.nav-brand{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:900;color:#fff;
+  display:flex;align-items:center;gap:10px;letter-spacing:.5px}
+.nav-brand span{color:var(--accent2)}
+.nav-tabs{display:flex;gap:0}
+.nav-tab{padding:.5rem 1.2rem;color:rgba(255,255,255,.55);font-size:.82rem;font-weight:500;
+  cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.nav-tab:hover{color:rgba(255,255,255,.85)}
+.nav-tab.active{color:#fff;border-bottom-color:var(--accent2)}
+.nav-right{font-size:.72rem;color:rgba(255,255,255,.4);font-family:monospace;white-space:nowrap}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,var(--ink) 0%,#2c2820 100%);
+  padding:3rem 2.5rem 2.5rem;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-60px;top:-60px;width:280px;height:280px;
+  border-radius:50%;border:1px solid rgba(255,255,255,.05);pointer-events:none}
+.hero-eyebrow{font-size:.65rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;
+  color:var(--accent2);margin-bottom:.8rem}
+.hero h1{font-family:'Fraunces',serif;font-size:2.4rem;font-weight:900;line-height:1.2;
+  margin-bottom:.8rem}
+.hero p{color:rgba(255,255,255,.55);font-size:.9rem;max-width:500px;line-height:1.7;margin-bottom:1.5rem}
+.hero-stats{display:flex;gap:2rem;flex-wrap:wrap}
+.h-stat{text-align:left}
+.h-stat-val{font-family:'Fraunces',serif;font-size:1.8rem;font-weight:700;color:var(--accent2)}
+.h-stat-lbl{font-size:.7rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px}
+
+/* ── LAYOUT ── */
+.page{max-width:1280px;margin:0 auto;padding:1.8rem 2rem}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.sec-title{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:var(--ink)}
+.sec-sub{font-size:.78rem;color:var(--muted);margin-top:.1rem}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.5rem;box-shadow:var(--shadow)}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+.field{margin-bottom:0}
+.field label{display:block;font-size:.72rem;font-weight:600;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--ink2);margin-bottom:.45rem}
+.field input,.field textarea,.field select,.field input[type="file"]{width:100%;background:var(--bg);
+  border:1.5px solid var(--border);border-radius:10px;padding:.7rem .95rem;
+  color:var(--ink);font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;
+  transition:border-color .2s,box-shadow .2s;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,80,26,.1)}
+.field textarea{min-height:90px}
+.field small{color:var(--muted);font-size:.7rem;margin-top:.25rem;display:block}
+.field #imagePreview{margin-top:.5rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.span2{grid-column:1/-1}
+
+/* ── AI RESULT BOX ── */
+.ai-result{border-radius:12px;padding:1.3rem 1.5rem;margin-top:1.2rem;display:none;
+  border-left:4px solid var(--accent);background:var(--bg2)}
+.ai-result.show{display:block}
+.ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.8rem;margin-top:.8rem}
+.ai-chip{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:.7rem .9rem;text-align:center}
+.ai-chip-lbl{font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:.3rem}
+.ai-chip-val{font-size:.9rem;font-weight:700;color:var(--ink)}
+
+/* ── SUBMIT BTN ── */
+.btn{padding:.75rem 1.8rem;border:none;border-radius:10px;font-family:'Outfit',sans-serif;
+  font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-secondary{background:var(--bg2);color:var(--ink);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg3)}
+.btn-sm{padding:.4rem .9rem;font-size:.75rem}
+
+/* ── ISSUE CARD ── */
+.issue-list{display:flex;flex-direction:column;gap:.8rem}
+.issue-card{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:1.2rem 1.4rem;display:flex;gap:1rem;align-items:flex-start;
+  transition:box-shadow .2s;cursor:default}
+.issue-card:hover{box-shadow:0 4px 20px rgba(28,26,21,.12)}
+.priority-badge{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-family:'Fraunces',serif;font-size:1rem;font-weight:900;
+  flex-shrink:0;margin-top:2px}
+.pb-critical{background:#fee2e2;color:var(--red)}
+.pb-high{background:#fef3c7;color:#92400e}
+.pb-medium{background:#dbeafe;color:#1e40af}
+.pb-low{background:#d1fae5;color:#065f46}
+.issue-body{flex:1}
+.issue-title{font-weight:700;font-size:.95rem;color:var(--ink);margin-bottom:.3rem}
+.issue-meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:6px;
+  font-size:.67rem;font-weight:600;border:1px solid transparent}
+.t-cat{background:#f0e9ff;color:var(--purple);border-color:#d8c8f8}
+.t-loc{background:#e6f4ea;color:var(--green);border-color:#b6dfc2}
+.t-ward{background:#e8f0fe;color:var(--blue);border-color:#b6caf8}
+.t-status-open{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.t-status-in{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.t-status-resolved{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+.t-status-rejected{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.issue-desc{font-size:.8rem;color:var(--muted);line-height:1.55;margin-bottom:.6rem}
+.issue-footer{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.vote-buttons{display:flex;align-items:center;gap:.5rem}
+.vote-btn{display:flex;align-items:center;gap:5px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:8px;padding:4px 10px;
+  font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--ink2)}
+.vote-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.vote-btn.like-btn:hover{background:var(--accent)}
+.vote-btn.dislike-btn:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+.upvote-btn{display:flex;align-items:center;gap:5px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:8px;padding:4px 10px;
+  font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--ink2)}
+.upvote-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.score-bar-wrap{flex:1;min-width:100px}
+.score-bar-track{height:5px;background:var(--bg3);border-radius:999px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:999px;transition:width .6s}
+.issue-time{font-size:.68rem;color:var(--muted);margin-left:auto}
+.select-status{background:var(--bg2);border:1px solid var(--border);border-radius:7px;
+  padding:3px 8px;font-size:.72rem;font-family:'Outfit',sans-serif;color:var(--ink);cursor:pointer}
+
+/* ── FILTERS ── */
+.filter-bar{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem;align-items:center}
+.filter-select{background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:.45rem .8rem;font-size:.78rem;font-family:'Outfit',sans-serif;color:var(--ink);cursor:pointer}
+.filter-select:focus{outline:none;border-color:var(--accent)}
+
+/* ── ANALYTICS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:1.1rem 1.3rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.c1::before{background:var(--accent)}
+.stat-card.c2::before{background:var(--green)}
+.stat-card.c3::before{background:var(--blue)}
+.stat-card.c4::before{background:var(--amber)}
+.stat-lbl{font-size:.63rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.stat-val{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--ink);line-height:1.1;margin:.3rem 0}
+.stat-sub{font-size:.7rem;color:var(--muted)}
+
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:768px){.charts-grid{grid-template-columns:1fr}}
+
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.3rem}
+.chart-title{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.bar-chart{display:flex;flex-direction:column;gap:.6rem}
+.bar-row{display:flex;align-items:center;gap:.7rem}
+.bar-label{width:130px;font-size:.75rem;color:var(--ink2);text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track2{flex:1;height:18px;background:var(--bg2);border-radius:5px;overflow:hidden}
+.bar-fill2{height:100%;border-radius:5px;display:flex;align-items:center;padding-left:6px;
+  font-size:.65rem;font-weight:700;color:#fff;transition:width .8s ease}
+.bar-count{font-size:.72rem;font-weight:700;color:var(--ink2);min-width:24px}
+
+.donut-wrap{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:.5rem}
+.leg-item{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--ink2)}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+.trend-chart{display:flex;gap:.5rem;align-items:flex-end;height:80px;padding-top:4px}
+.trend-bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.trend-bar{width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:4px;transition:height .6s}
+.trend-date{font-size:.6rem;color:var(--muted);white-space:nowrap}
+
+/* ── GUIDE TAB ── */
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:700px){.guide-grid{grid-template-columns:1fr}}
+.guide-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.4rem}
+.guide-icon{font-size:1.6rem;margin-bottom:.6rem}
+.guide-title{font-family:'Fraunces',serif;font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.guide-text{font-size:.8rem;color:var(--muted);line-height:1.7}
+.code-inline{font-family:monospace;font-size:.75rem;background:var(--bg2);padding:1px 5px;
+  border-radius:4px;color:var(--accent);border:1px solid var(--border)}
+.flow-steps{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem}
+.flow-step{display:flex;gap:.7rem;align-items:flex-start}
+.flow-num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.flow-text{font-size:.78rem;color:var(--ink2);line-height:1.5}
+
+/* ── ALERTS ── */
+.alert{border-radius:10px;padding:.8rem 1rem;margin-bottom:1rem;font-size:.82rem;display:none}
+.alert.show{display:block}
+.alert-success{background:#d1fae5;border:1px solid #6ee7b7;color:#065f46}
+.alert-error{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:3rem;color:var(--muted)}
+.empty-icon{font-size:2.5rem;margin-bottom:.8rem}
+.empty-text{font-size:.9rem}
+
+/* ── TOP ISSUES ── */
+.top-issue{display:flex;align-items:center;gap:.8rem;padding:.6rem .9rem;
+  background:var(--bg2);border-radius:8px;margin-bottom:.4rem;gap:.7rem}
+.top-rank{font-family:'Fraunces',serif;font-weight:900;font-size:1rem;
+  color:var(--accent);min-width:20px}
+.top-title{font-size:.8rem;font-weight:600;flex:1}
+.top-score{font-size:.75rem;font-weight:700;color:var(--ink2)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Civic<span>AI</span></div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('report')">Report Issue</div>
+    <div class="nav-tab" onclick="switchTab('issues')">All Issues</div>
+    <div class="nav-tab" onclick="switchTab('analytics')">Analytics</div>
+    <div class="nav-tab" id="detailsTab" onclick="switchTab('details')" style="display: none;">Issue Details</div>
+    <div class="nav-tab" onclick="switchTab('guide')">How It Works</div>
+  </div>
+  <div class="nav-right">
+    <div id="userProfile" style="display: flex; align-items: center; gap: 10px;">
+      <img id="userImage" src="" alt="User" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); display: none;">
+      <span id="userInfo"></span>
+    </div>
+    <button onclick="logout()" style="margin-left: 10px; padding: 4px 8px; background: var(--accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">Logout</button>
+    <div id="liveTime" style="margin-top: 5px;"></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">AI-Powered Civic Platform</div>
+  <h1>Report. Prioritize.<br>Resolve.</h1>
+  <p>Citizen-reported issues are automatically classified and scored by AI — ensuring the most critical problems get attention first.</p>
+  <div class="hero-stats">
+    <div class="h-stat"><div class="h-stat-val" id="hTotal">0</div><div class="h-stat-lbl">Issues Reported</div></div>
+    <div class="h-stat"><div class="h-stat-val" id="hOpen">0</div><div class="h-stat-lbl">Open</div></div>
+    <div class="h-stat"><div class="h-stat-val" id="hResolved">0</div><div class="h-stat-lbl">Resolved</div></div>
+    <div class="h-stat"><div class="h-stat-val" id="hAvgPri">—</div><div class="h-stat-lbl">Avg Priority</div></div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ══ TAB: REPORT ══════════════════════════════════════════════════════════ -->
+<div class="tab-content active" id="tab-report">
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:1.5rem" id="reportLayout">
+  <div>
+    <div class="sec-hdr"><div><div class="sec-title">Submit a Civic Issue</div><div class="sec-sub">AI will auto-classify and prioritize your report</div></div>
+      <button class="btn btn-secondary btn-sm" onclick="seedData()">Load Sample Data</button>
+    </div>
+    <div class="card">
+      <div id="submitAlert" class="alert"></div>
+      <div class="form-grid">
+        <div class="field span2">
+          <label>Issue Title *</label>
+          <input id="fTitle" placeholder="e.g. Large pothole on MG Road near bus stop"/>
+        </div>
+        <div class="field span2">
+          <label>Description *</label>
+          <textarea id="fDesc" placeholder="Describe the issue in detail — when it started, how it affects people, severity..."></textarea>
+        </div>
+        <div class="field">
+          <label>Location</label>
+          <input id="fLoc" placeholder="Street name, landmark"/>
+        </div>
+        <div class="field">
+          <label>Grama Panchayat</label>
+          <select id="fGramaPanchayat" required>
+            <option value="">Select your Grama Panchayat</option>
+          </select>
+        </div>
+        <div class="field span2">
+          <label>Problem Images (Optional)</label>
+          <input type="file" id="fImages" multiple accept="image/*">
+          <small>Upload photos of the problem (JPEG, JPG, PNG, GIF - Max 500KB each)</small>
+          <div id="imagePreview"></div>
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <button class="btn btn-primary" style="width:100%" onclick="submitIssue()">Submit &amp; Analyze →</button>
+        </div>
+      </div>
+      <div class="ai-result" id="aiResult">
+        <div style="font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:.3rem">✦ AI Analysis</div>
+        <div id="aiResultTitle" style="font-weight:700;font-size:.95rem;color:var(--ink);margin-bottom:.6rem"></div>
+        <div class="ai-grid" id="aiChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar how it works mini -->
+  <div>
+    <div class="sec-title" style="margin-bottom:.8rem;font-family:'Fraunces',serif;font-size:1rem">How AI Scores Your Issue</div>
+    <div class="card" style="margin-bottom:1rem">
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-num">1</div><div class="flow-text"><strong>You submit</strong> a title + description of any civic problem</div></div>
+        <div class="flow-step"><div class="flow-num">2</div><div class="flow-text"><strong>NLP classifier</strong> reads keywords and assigns a category (Roads, Water, etc.)</div></div>
+        <div class="flow-step"><div class="flow-num">3</div><div class="flow-text"><strong>Priority scorer</strong> weighs category severity + urgency words + description length + grama panchayat risk</div></div>
+        <div class="flow-step"><div class="flow-num">4</div><div class="flow-text"><strong>Score 0–100</strong> determines Critical / High / Medium / Low label</div></div>
+        <div class="flow-step"><div class="flow-num">5</div><div class="flow-text"><strong>Resolution time</strong> is estimated based on category and priority</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem">Priority Levels</div>
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        <div style="display:flex;align-items:center;gap:.7rem"><div style="width:36px;height:28px;border-radius:7px;background:#fee2e2;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;color:var(--red)">🔴</div><div><div style="font-size:.8rem;font-weight:700">Critical (75–100)</div><div style="font-size:.7rem;color:var(--muted)">Immediate danger to life or infrastructure</div></div></div>
+        <div style="display:flex;align-items:center;gap:.7rem"><div style="width:36px;height:28px;border-radius:7px;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;color:#92400e">🟡</div><div><div style="font-size:.8rem;font-weight:700">High (55–74)</div><div style="font-size:.7rem;color:var(--muted)">Significant disruption, needs fast action</div></div></div>
+        <div style="display:flex;align-items:center;gap:.7rem"><div style="width:36px;height:28px;border-radius:7px;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;color:#1e40af">🔵</div><div><div style="font-size:.8rem;font-weight:700">Medium (35–54)</div><div style="font-size:.7rem;color:var(--muted)">Moderate impact, scheduled resolution</div></div></div>
+        <div style="display:flex;align-items:center;gap:.7rem"><div style="width:36px;height:28px;border-radius:7px;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;color:#065f46">🟢</div><div><div style="font-size:.8rem;font-weight:700">Low (0–34)</div><div style="font-size:.7rem;color:var(--muted)">Minor inconvenience, routine queue</div></div></div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ══ TAB: ISSUES ══════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-issues">
+  <div class="sec-hdr">
+    <div><div class="sec-title" id="issuesTitle">All Reported Issues</div><div class="sec-sub" id="issuesSub">Sorted by AI priority score by default</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="loadIssues()">Refresh</button>
+  </div>
+  <div class="filter-bar">
+    <select class="filter-select" id="fCat" onchange="loadIssues()">
+      <option value="">All Categories</option>
+      <option>Roads &amp; Potholes</option><option>Water &amp; Sewage</option>
+      <option>Electricity</option><option>Garbage &amp; Sanitation</option>
+      <option>Environment &amp; Parks</option><option>Public Safety</option>
+      <option>Construction &amp; Infrastructure</option><option>Public Transport</option>
+      <option>Health &amp; Hospitals</option><option>Other</option>
+    </select>
+    <select class="filter-select" id="fStatus" onchange="loadIssues()">
+      <option value="">All Statuses</option>
+      <option>Open</option><option>In Progress</option><option>Resolved</option><option>Rejected</option>
+    </select>
+    <select class="filter-select" id="fWardFilter" onchange="loadIssues()">
+      <option value="">All Grama Panchayats</option>
+    </select>
+    <select class="filter-select" id="fSort" onchange="loadIssues()">
+      <option value="priority">Sort: Priority</option>
+      <option value="date">Sort: Newest</option>
+      <option value="upvotes">Sort: Upvotes</option>
+    </select>
+  </div>
+  <div class="issue-list" id="issueList">
+    <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No issues yet. Report one or load sample data.</div></div>
+  </div>
+</div>
+
+<!-- ══ TAB: ANALYTICS ═══════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-analytics">
+  <div class="sec-hdr">
+    <div><div class="sec-title">Analytics Dashboard</div><div class="sec-sub">Data-driven insights on civic issues</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="loadAnalytics()">Refresh</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card c1"><div class="stat-lbl">Total Issues</div><div class="stat-val" id="aTotal">—</div><div class="stat-sub">all time</div></div>
+    <div class="stat-card c2"><div class="stat-lbl">Resolved</div><div class="stat-val" id="aResolved">—</div><div class="stat-sub">successfully closed</div></div>
+    <div class="stat-card c3"><div class="stat-lbl">Avg Priority</div><div class="stat-val" id="aAvgPri">—</div><div class="stat-sub">out of 100</div></div>
+    <div class="stat-card c4"><div class="stat-lbl">In Progress</div><div class="stat-val" id="aInProg">—</div><div class="stat-sub">being worked on</div></div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Issues by Category</div>
+      <div class="bar-chart" id="catChart"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Status Breakdown</div>
+      <div class="donut-wrap" id="statusChart"></div>
+    </div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">7-Day Trend (Reports per Day)</div>
+      <div class="trend-chart" id="trendChart"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 5 Priority Issues</div>
+      <div id="topIssues"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB: GUIDE ════════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-guide">
+  <div class="sec-hdr"><div><div class="sec-title">How the System Works</div><div class="sec-sub">Full explanation of every component</div></div></div>
+  <div class="guide-grid">
+    <div class="guide-card">
+      <div class="guide-icon">🏛️</div>
+      <div class="guide-title">What is CivicAI?</div>
+      <div class="guide-text">CivicAI is a platform where citizens report local problems — broken roads, water leaks, power cuts — and an AI engine automatically reads the report, categorizes it, and assigns a priority score so that the most critical issues get resolved first.</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">🧠</div>
+      <div class="guide-title">NLP Classification</div>
+      <div class="guide-text">The <code class="code-inline">classify()</code> function in <code class="code-inline">analyzer.py</code> reads your report and counts how many keywords from each category match. The highest-scoring category wins. No heavy ML library needed — pure Python keyword matching.<br><br><strong>Example:</strong> "water pipe burst" → matches "water", "pipe", "burst" → category: Water &amp; Sewage</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">📊</div>
+      <div class="guide-title">Priority Scoring Formula</div>
+      <div class="guide-text">Priority is calculated as:<br><br>
+        <strong>Score = Base Weight + Urgency Signal + Detail Score × Grama Panchayat Factor</strong><br><br>
+        • Category base weight (0–25 pts)<br>
+        • Critical keywords like "accident", "fire" (+12)<br>
+        • Long descriptions show more concern (+10)<br>
+        • Some grama panchayats have higher historical vulnerability (×1.5)<br>
+        • Final score clamped to 0–100</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">⏱️</div>
+      <div class="guide-title">Resolution Time Estimation</div>
+      <div class="guide-text">Each category has a base resolution time (e.g., Electricity = 2 days, Roads = 7 days). This is modified by priority: Critical issues get resolved at 0.5× the base time. Low-priority issues may take 1.5× longer. This gives citizens a realistic expectation.</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">😤</div>
+      <div class="guide-title">Sentiment Analysis</div>
+      <div class="guide-text">The <code class="code-inline">sentiment()</code> function scans for emotional words in the description. "Disgusting", "pathetic", "no action" → Frustrated. "Dangerous", "children", "health" → Concerned. This helps officials identify frustrated citizens first.</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">👍</div>
+      <div class="guide-title">Community Upvoting</div>
+      <div class="guide-text">Citizens can upvote issues to signal community-wide concern. Each upvote adds +2 to the priority score (capped at 100). This means a popular issue can climb from Medium to High priority based purely on community consensus.</div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">📁</div>
+      <div class="guide-title">Project Structure</div>
+      <div class="guide-text">
+        <code class="code-inline">app.py</code> — Flask web server + REST API<br>
+        <code class="code-inline">analyzer.py</code> — AI/NLP engine<br>
+        <code class="code-inline">data_store.py</code> — JSON file storage<br>
+        <code class="code-inline">ui.html</code> — This frontend<br>
+        <code class="code-inline">issues.json</code> — Auto-generated data file
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-icon">🔌</div>
+      <div class="guide-title">REST API Endpoints</div>
+      <div class="guide-text">
+        <code class="code-inline">POST /api/report</code> — Submit new issue<br>
+        <code class="code-inline">GET /api/issues</code> — List all (filter + sort)<br>
+        <code class="code-inline">POST /api/issues/:id/upvote</code> — Upvote<br>
+        <code class="code-inline">PATCH /api/issues/:id/status</code> — Update status<br>
+        <code class="code-inline">GET /api/analytics</code> — Dashboard data<br>
+        <code class="code-inline">POST /api/seed</code> — Load sample data
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB: ISSUE DETAILS ══════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-details">
+  <div class="sec-hdr">
+    <div>
+      <div class="sec-title">Issue Details</div>
+      <div class="sec-sub">View comprehensive information about a specific issue</div>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="switchTab('issues')">← Back to Issues</button>
+  </div>
+  
+  <div id="issueDetailsContainer">
+    <div class="card" style="text-align: center; padding: 3rem;">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+      <h3 style="margin-bottom: 0.5rem;">Select an Issue to View Details</h3>
+      <p style="color: var(--muted);">Click on any issue in the "All Issues" tab to see detailed information here.</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<script>
+// ── User authentication
+async function loadUserInfo() {
+  try {
+    const response = await fetch('/api/user/info');
+    if (response.ok) {
+      const user = await response.json();
+      document.getElementById('userInfo').textContent = `${user.name} (${user.role})`;
+      
+      // Display user profile image if available
+      const userImage = document.getElementById('userImage');
+      if (user.image_url) {
+        userImage.src = user.image_url;
+        userImage.style.display = 'block';
+      } else {
+        userImage.style.display = 'none';
+      }
+      
+      console.log('User info loaded:', user);
+      console.log('User assembly:', user.assembly);
+      
+      // Show details tab only for MLAs
+      const detailsTab = document.getElementById('detailsTab');
+      if (user.role === 'mla') {
+        detailsTab.style.display = 'block';
+      } else {
+        detailsTab.style.display = 'none';
+      }
+      
+      // Customize UI for MLA users
+      if (user.role === 'mla') {
+        document.getElementById('issuesTitle').textContent = 'Unresolved Issues - Soraba Constituency';
+        document.getElementById('issuesSub').textContent = 'Showing open issues requiring your attention';
+        
+        // Set default status filter to Open for MLA
+        const statusFilter = document.getElementById('fStatus');
+        if (statusFilter) {
+          statusFilter.value = 'Open';
+        }
+      }
+      
+      // Load Grama Panchayats for user's assembly (with delay to ensure user info is loaded)
+      setTimeout(() => {
+        console.log('About to load Grama Panchayats for assembly:', user.assembly);
+        loadGramaPanchayats(user.assembly);
+      }, 100);
+    } else {
+      // Not logged in, redirect to login
+      window.location.href = '/login';
+    }
+  } catch (error) {
+    window.location.href = '/login';
+  }
+}
+
+// ── Load Grama Panchayats for user's assembly
+async function loadGramaPanchayats(assembly) {
+  try {
+    console.log('Loading Grama Panchayats for assembly:', assembly);
+    
+    if (!assembly) {
+      console.log('No assembly specified, skipping Grama Panchayat loading');
+      return;
+    }
+    
+    const response = await fetch(`/api/grama-panchayats/${assembly}`);
+    if (response.ok) {
+      const gramaPanchayats = await response.json();
+      const wardFilter = document.getElementById('fWardFilter');
+      
+      console.log('Received Grama Panchayats:', gramaPanchayats);
+      
+      // Clear existing options except "All Grama Panchayats"
+      wardFilter.innerHTML = '<option value="">All Grama Panchayats</option>';
+      
+      // Add Grama Panchayats to filter
+      gramaPanchayats.forEach(panchayat => {
+        const option = document.createElement('option');
+        option.value = panchayat;
+        option.textContent = panchayat;
+        wardFilter.appendChild(option);
+      });
+      
+      console.log(`Successfully loaded ${gramaPanchayats.length} Grama Panchayats for ${assembly}`);
+    } else {
+      console.error('Failed to load Grama Panchayats:', response.status, response.statusText);
+    }
+  } catch (error) {
+    console.error('Error loading Grama Panchayats:', error);
+  }
+}
+
+function viewImage(imageSrc) {
+    // Create modal overlay
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.8); z-index: 1000; display: flex;
+        align-items: center; justify-content: center; cursor: pointer;
+    `;
+    
+    // Create image element
+    const img = document.createElement('img');
+    img.src = imageSrc;
+    img.style.cssText = `
+        max-width: 90%; max-height: 90%; object-fit: contain;
+        border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    `;
+    
+    modal.appendChild(img);
+    document.body.appendChild(modal);
+    
+    // Close modal on click
+    modal.addEventListener('click', () => {
+        document.body.removeChild(modal);
+    });
+    
+    // Close modal on escape key
+    const handleEscape = (e) => {
+        if (e.key === 'Escape') {
+            document.body.removeChild(modal);
+            document.removeEventListener('keydown', handleEscape);
+        }
+    };
+    document.addEventListener('keydown', handleEscape);
+}
+
+function logout() {
+    if (confirm('Are you sure you want to logout?')) {
+        window.location.href = '/logout';
+    }
+}
+
+// ── Tab switching
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'issues')    loadIssues();
+  if (name === 'analytics') loadAnalytics();
+}
+
+// ── Live clock
+setInterval(() => {
+  document.getElementById('liveTime').textContent = new Date().toLocaleTimeString();
+}, 1000);
+
+// ── API helpers
+async function api(url, opts={}) {
+  const r = await fetch(url, {headers:{'Content-Type':'application/json'}, ...opts});
+  return r.json();
+}
+
+// ── Hero stats
+async function loadHeroStats() {
+  try {
+    const d = await api('/api/analytics');
+    document.getElementById('hTotal').textContent    = d.total || 0;
+    document.getElementById('hOpen').textContent     = d.status_counts?.Open || 0;
+    document.getElementById('hResolved').textContent = d.status_counts?.Resolved || 0;
+    document.getElementById('hAvgPri').textContent   = d.avg_priority || '—';
+  } catch(e) {}
+}
+
+// Image preview functionality
+const imageInput = document.getElementById('fImages');
+if (imageInput) {
+  imageInput.addEventListener('change', function(e) {
+    const preview = document.getElementById('imagePreview');
+    if (preview) {
+      preview.innerHTML = '';
+      
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.style.cssText = 'width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border);';
+            preview.appendChild(img);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+  });
+}
+
+// ── Submit issue
+async function submitIssue() {
+  const title = document.getElementById('fTitle').value.trim();
+  const desc  = document.getElementById('fDesc').value.trim();
+  const alert = document.getElementById('submitAlert');
+  if (!title || !desc) {
+    alert.textContent = '× Please fill in Title and Description.';
+    alert.className = 'alert alert-error show';
+    return;
+  }
+  try {
+    // Create FormData for file upload
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('description', desc);
+    formData.append('location', document.getElementById('fLoc').value);
+    formData.append('grama_panchayat', document.getElementById('fGramaPanchayat').value);
+    
+    // Add images
+    const imageFiles = document.getElementById('fImages').files;
+    for (let i = 0; i < imageFiles.length; i++) {
+      formData.append('images', imageFiles[i]);
+    }
+    
+    const response = await fetch('/api/report', {
+      method: 'POST',
+      body: formData
+    });
+    const d = await response.json();
+    if (d.error) { alert.textContent = '✕ ' + d.error; alert.className='alert alert-error show'; return; }
+
+    alert.textContent = '✓ Issue reported! AI has analyzed and scored it.';
+    alert.className = 'alert alert-success show';
+
+    // Show AI result
+    const result = document.getElementById('aiResult');
+    result.classList.add('show');
+    document.getElementById('aiResultTitle').textContent = d.title;
+
+    const priorityColors = {Critical:'#b91c1c',High:'#92400e',Medium:'#1e40af',Low:'#065f46'};
+    document.getElementById('aiChips').innerHTML = `
+      <div class="ai-chip"><div class="ai-chip-lbl">Category</div><div class="ai-chip-val">${d.category}</div></div>
+      <div class="ai-chip"><div class="ai-chip-lbl">Priority Score</div><div class="ai-chip-val" style="color:var(--accent)">${d.priority_score}/100</div></div>
+      <div class="ai-chip"><div class="ai-chip-lbl">Priority Level</div><div class="ai-chip-val" style="color:${priorityColors[d.priority_label]||'var(--ink)'}">${d.priority_label}</div></div>
+      <div class="ai-chip"><div class="ai-chip-lbl">Est. Resolution</div><div class="ai-chip-val">${d.estimated_days} day${d.estimated_days!==1?'s':''}</div></div>
+      <div class="ai-chip"><div class="ai-chip-lbl">Sentiment</div><div class="ai-chip-val">${d.sentiment}</div></div>
+    `;
+
+    // Clear form
+    ['fTitle','fDesc','fLoc','fGramaPanchayat'].forEach(id => document.getElementById(id).value = '');
+    loadHeroStats();
+  } catch(e) {
+    alert.textContent = '✕ Server error. Make sure Flask is running.';
+    alert.className = 'alert alert-error show';
+  }
+}
+
+// ── Load issues
+async function loadIssues() {
+  const userInfo = await api('/api/user/info');
+  const isMLA = userInfo.role === 'mla';
+  
+  // Show all issues by default for both users and MLAs (same as analytics)
+  let status = document.getElementById('fStatus')?.value || '';
+  
+  const params = new URLSearchParams({
+    category: document.getElementById('fCat')?.value || '',
+    status: status,
+    grama_panchayat: document.getElementById('fWardFilter')?.value || '',
+    sort_by:  document.getElementById('fSort')?.value || 'priority',
+  });
+  const issues = await api('/api/issues?' + params.toString());
+  const el = document.getElementById('issueList');
+  if (!issues.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No issues match filters.</div></div>';
+    return;
+  }
+  const pbClass = s => s==='Critical'?'pb-critical':s==='High'?'pb-high':s==='Medium'?'pb-medium':'pb-low';
+  const stClass  = s => s==='Open'?'t-status-open':s==='In Progress'?'t-status-in':s==='Resolved'?'t-status-resolved':'t-status-rejected';
+  const barColor = sc => sc>=75?'#b91c1c':sc>=55?'#d97706':sc>=35?'#2563eb':'#059669';
+
+  el.innerHTML = issues.map(i => `
+    <div class="issue-card" ${userInfo.role === 'mla' ? 'style="cursor: pointer;" onclick="viewIssueDetails(${i.id})"' : ''}>
+      <div class="priority-badge ${pbClass(i.priority_label)}">${i.priority_score}</div>
+      <div class="issue-body">
+        <div class="issue-title">${i.title}</div>
+        <div class="issue-meta">
+          <span class="tag t-cat">${i.category}</span>
+          <span class="tag t-loc">📍 ${i.location}</span>
+          <span class="tag t-ward">🏛️ ${i.grama_panchayat || 'Unknown'}</span>
+          <span class="tag t-assembly">📋 ${i.assembly || 'Unknown'}</span>
+          <span class="tag ${stClass(i.status)}">${i.status}</span>
+        </div>
+        <div class="issue-reporter">
+          <strong>Reported by:</strong> ${i.reported_by} • <strong>Posted:</strong> ${i.created_at}
+        </div>
+        ${i.images && i.images.length > 0 ? `
+        <div class="issue-images" style="margin: 0.8rem 0;">
+          <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem;">📸 Problem Images:</div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            ${i.images.slice(0, 4).map((img, index) => `
+              <div style="position: relative;">
+                <img src="/issue-images/${img}" alt="Problem image" style="width: 120px; height: 90px; object-fit: cover; border-radius: 8px; border: 2px solid var(--border); cursor: pointer; transition: transform 0.2s;" onclick="viewImage('/issue-images/${img}')" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                ${userInfo.role === 'mla' ? `
+                <div style="position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.8); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem;">
+                  Image ${index + 1}
+                </div>
+                <div style="position: absolute; bottom: 2px; left: 2px; background: var(--accent); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem;">
+                  Evidence
+                </div>
+                ` : ''}
+              </div>
+            `).join('')}
+            ${i.images.length > 4 ? `<span style="font-size: 0.8rem; color: var(--muted); align-self: center;">+${i.images.length - 4} more</span>` : ''}
+          </div>
+          ${userInfo.role === 'mla' ? `
+          <div style="margin-top: 0.5rem; padding: 0.5rem; background: var(--bg2); border-radius: 6px; font-size: 0.75rem; color: var(--muted);">
+            <strong>📋 MLA Assessment:</strong> ${i.images.length} image${i.images.length !== 1 ? 's' : ''} provided as evidence. Click to enlarge for detailed inspection.
+          </div>
+          ` : ''}
+        </div>
+        ` : ''}
+        <div class="issue-desc">${i.description}</div>
+        <div class="issue-footer">
+          ${userInfo.role === 'mla' ? `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); viewIssueDetails(${i.id})">📋 View Details</button>` : ''}
+          <div class="vote-buttons">
+            <button id="like-${i.id}" class="vote-btn like-btn" onclick="event.stopPropagation(); vote(${i.id},'like',this)">👍 ${i.upvotes || 0}</button>
+            <button id="dislike-${i.id}" class="vote-btn dislike-btn" onclick="event.stopPropagation(); vote(${i.id},'dislike',this)">👎 ${i.downvotes || 0}</button>
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-track">
+              <div class="score-bar-fill" style="width:${i.priority_score}%;background:${barColor(i.priority_score)}"></div>
+            </div>
+          </div>
+          ${userInfo.role === 'mla' ? `
+          <select class="select-status" onchange="event.stopPropagation(); updateStatus(${i.id},this.value)">
+            <option ${i.status==='Open'?'selected':''}>Open</option>
+            <option ${i.status==='In Progress'?'selected':''}>In Progress</option>
+            <option ${i.status==='Resolved'?'selected':''}>Resolved</option>
+            <option ${i.status==='Rejected'?'selected':''}>Rejected</option>
+          </select>
+          ` : ''}
+          <span class="issue-time">${i.created_at} • ${i.reported_by}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Vote (Like/Dislike)
+async function vote(id, voteType, btn) {
+  const d = await api(`/api/issues/${id}/vote`, {
+    method:'POST', 
+    body:JSON.stringify({vote_type: voteType})
+  });
+  
+  // Update button states
+  updateVoteButtons(id, d.upvotes, d.downvotes, voteType, d.action);
+  loadHeroStats();
+}
+
+function updateVoteButtons(issueId, upvotes, downvotes, userVote, action) {
+  const likeBtn = document.querySelector(`#like-${issueId}`);
+  const dislikeBtn = document.querySelector(`#dislike-${issueId}`);
+  
+  if (likeBtn && dislikeBtn) {
+    // Reset both buttons
+    likeBtn.style.background = '';
+    dislikeBtn.style.background = '';
+    
+    // Highlight user's current vote
+    if (action !== 'removed') {
+      if (userVote === 'like') {
+        likeBtn.style.background = 'var(--accent)';
+        likeBtn.style.color = 'white';
+      } else if (userVote === 'dislike') {
+        dislikeBtn.style.background = '#dc2626';
+        dislikeBtn.style.color = 'white';
+      }
+    }
+    
+    // Update counts
+    likeBtn.textContent = `👍 ${upvotes}`;
+    dislikeBtn.textContent = `👎 ${downvotes}`;
+  }
+}
+
+// ── Issue Details
+async function viewIssueDetails(issueId) {
+  try {
+    const issue = await api(`/api/issues/${issueId}`);
+    displayIssueDetails(issue);
+    switchTab('details');
+  } catch (error) {
+    console.error('Error loading issue details:', error);
+    alert('Error loading issue details');
+  }
+}
+
+function displayIssueDetails(issue) {
+  const container = document.getElementById('issueDetailsContainer');
+  
+  const priorityColors = {Critical:'#b91c1c',High:'#92400e',Medium:'#1e40af',Low:'#065f46'};
+  const stClass = s => s==='Open'?'t-status-open':s==='In Progress'?'t-status-in':s==='Resolved'?'t-status-resolved':'t-status-rejected';
+  
+  container.innerHTML = `
+    <div class="card">
+      <div class="issue-header">
+        <div class="priority-badge ${issue.priority_label.toLowerCase().replace(' ', '-')}" style="background: ${priorityColors[issue.priority_label] || 'var(--accent)'}; color: white;">
+          ${issue.priority_score}/100 - ${issue.priority_label}
+        </div>
+        <h1 style="margin: 1rem 0; font-size: 1.8rem; color: var(--ink);">${issue.title}</h1>
+        <div class="issue-meta">
+          <span class="tag t-cat">${issue.category}</span>
+          <span class="tag t-loc">📍 ${issue.location}</span>
+          <span class="tag t-ward">🏛️ ${issue.grama_panchayat || 'Unknown'}</span>
+          <span class="tag t-assembly">📋 ${issue.assembly || 'Unknown'}</span>
+          <span class="tag ${stClass(issue.status)}">${issue.status}</span>
+        </div>
+      </div>
+      
+      <div class="issue-reporter" style="margin: 1.5rem 0; padding: 1rem; background: var(--bg2); border-radius: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <strong>Reported by:</strong> ${issue.reported_by}<br>
+            <strong>Posted:</strong> ${issue.created_at}<br>
+            <strong>Last Updated:</strong> ${issue.updated_at}
+          </div>
+          <div class="vote-buttons">
+            <button id="like-${issue.id}" class="vote-btn like-btn" onclick="vote(${issue.id},'like',this)">👍 ${issue.upvotes || 0}</button>
+            <button id="dislike-${issue.id}" class="vote-btn dislike-btn" onclick="vote(${issue.id},'dislike',this)">👎 ${issue.downvotes || 0}</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="issue-description" style="margin: 1.5rem 0;">
+        <h3 style="margin-bottom: 1rem;">Description</h3>
+        <p style="line-height: 1.6; color: var(--ink); font-size: 1rem;">${issue.description}</p>
+      </div>
+      
+      ${issue.images && issue.images.length > 0 ? `
+      <div class="issue-images-section" style="margin: 1.5rem 0;">
+        <h3 style="margin-bottom: 1rem;">📸 Problem Images - Evidence Documentation</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+          ${issue.images.map((img, index) => `
+            <div style="position: relative; background: var(--bg2); border-radius: 12px; padding: 0.5rem; border: 1px solid var(--border);">
+              <div style="position: absolute; top: 8px; right: 8px; background: var(--accent); color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 600;">
+                Evidence ${index + 1}
+              </div>
+              <img src="/issue-images/${img}" alt="Problem image" 
+                   style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 2px solid var(--border); cursor: pointer; margin-bottom: 0.5rem;" 
+                   onclick="viewImage('/issue-images/${img}')"
+                   onmouseover="this.style.transform='scale(1.02)'"
+                   onmouseout="this.style.transform='scale(1)'">
+              <div style="padding: 0.5rem;">
+                <div style="font-size: 0.75rem; color: var(--muted); margin-bottom: 0.25rem;">📷 Image ${index + 1} of ${issue.images.length}</div>
+                <div style="font-size: 0.7rem; color: var(--ink2);">Submitted as evidence for issue verification</div>
+                <div style="font-size: 0.65rem; color: var(--muted); margin-top: 0.25rem;">Click image to inspect details</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top: 1rem; padding: 1rem; background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 8px; border: 1px solid var(--border);">
+          <h4 style="margin-bottom: 0.5rem; color: var(--accent);">📋 MLA Image Assessment</h4>
+          <div style="font-size: 0.85rem; color: var(--ink);">
+            <strong>Evidence Summary:</strong> ${issue.images.length} image${issue.images.length !== 1 ? 's' : ''} submitted by ${issue.reported_by}<br>
+            <strong>Verification Status:</strong> Pending visual inspection<br>
+            <strong>Priority Impact:</strong> Visual evidence supports ${issue.priority_label} priority classification<br>
+            <strong>Action Required:</strong> Review images for site assessment and resource allocation
+          </div>
+        </div>
+      </div>
+      ` : ''}
+      
+      <div class="issue-ai-analysis" style="margin: 1.5rem 0; padding: 1.5rem; background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 12px; border: 1px solid var(--border);">
+        <h3 style="margin-bottom: 1rem; color: var(--accent);">🤖 AI Analysis</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+          <div class="ai-chip">
+            <div class="ai-chip-lbl">Category</div>
+            <div class="ai-chip-val">${issue.category}</div>
+          </div>
+          <div class="ai-chip">
+            <div class="ai-chip-lbl">Priority Score</div>
+            <div class="ai-chip-val" style="color:var(--accent)">${issue.priority_score}/100</div>
+          </div>
+          <div class="ai-chip">
+            <div class="ai-chip-lbl">Priority Level</div>
+            <div class="ai-chip-val" style="color:${priorityColors[issue.priority_label]||'var(--ink)'}">${issue.priority_label}</div>
+          </div>
+          <div class="ai-chip">
+            <div class="ai-chip-lbl">Est. Resolution</div>
+            <div class="ai-chip-val">${issue.estimated_days} day${issue.estimated_days!==1?'s':''}</div>
+          </div>
+          <div class="ai-chip">
+            <div class="ai-chip-lbl">Sentiment</div>
+            <div class="ai-chip-val">${issue.sentiment}</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="issue-actions" style="margin: 1.5rem 0; display: flex; gap: 1rem; align-items: center;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print Report</button>
+        <button class="btn btn-secondary" onclick="shareIssue(${issue.id})">📤 Share</button>
+        ${session.user_role === 'mla' || session.user_role === 'admin' ? `
+        <select class="select-status" onchange="updateStatus(${issue.id},this.value)" style="margin-left: auto;">
+          <option ${issue.status==='Open'?'selected':''}>Open</option>
+          <option ${issue.status==='In Progress'?'selected':''}>In Progress</option>
+          <option ${issue.status==='Resolved'?'selected':''}>Resolved</option>
+          <option ${issue.status==='Rejected'?'selected':''}>Rejected</option>
+        </select>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function shareIssue(issueId) {
+  const url = `${window.location.origin}/#issue-${issueId}`;
+  navigator.clipboard.writeText(url).then(() => {
+    alert('Issue link copied to clipboard!');
+  }).catch(() => {
+    alert('Failed to copy link');
+  });
+}
+
+// Legacy upvote function for backward compatibility
+async function upvote(id, btn) {
+  const d = await api(`/api/issues/${id}/upvote`, {method:'POST'});
+  btn.textContent = `👍 ${d.upvotes}`;
+}
+
+// ── Update status
+async function updateStatus(id, status) {
+  await api(`/api/issues/${id}/status`, {method:'PATCH', body:JSON.stringify({status})});
+  loadHeroStats();
+}
+
+// ── Analytics
+async function loadAnalytics() {
+  const d = await api('/api/analytics');
+  if (!d.total) return;
+  document.getElementById('aTotal').textContent   = d.total;
+  document.getElementById('aResolved').textContent= d.status_counts?.Resolved || 0;
+  document.getElementById('aAvgPri').textContent  = d.avg_priority;
+  document.getElementById('aInProg').textContent  = d.status_counts?.['In Progress'] || 0;
+
+  // Category bar chart
+  const cats = d.category_counts || {};
+  const maxCat = Math.max(...Object.values(cats), 1);
+  const catColors = ['#d4501a','#2d7a4f','#1a5fa8','#c48a00','#6b3fa0','#b91c1c','#0891b2','#7c3aed','#059669'];
+  document.getElementById('catChart').innerHTML = Object.entries(cats)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([k,v],i) => `
+      <div class="bar-row">
+        <div class="bar-label" title="${k}">${k}</div>
+        <div class="bar-track2">
+          <div class="bar-fill2" style="width:${Math.round(v/maxCat*100)}%;background:${catColors[i%catColors.length]}">
+            ${v>2?v:''}
+          </div>
+        </div>
+        <div class="bar-count">${v}</div>
+      </div>`).join('');
+
+  // Status donut (simplified as legend + bars)
+  const statuses = d.status_counts || {};
+  const total = d.total;
+  const sColors = {Open:'#d4501a','In Progress':'#1a5fa8',Resolved:'#2d7a4f',Rejected:'#6b3fa0'};
+  document.getElementById('statusChart').innerHTML = `
+    <div style="width:100%">
+      ${Object.entries(statuses).map(([s,v]) => `
+        <div style="margin-bottom:.6rem">
+          <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.3rem">
+            <span style="color:${sColors[s]||'#888'};font-weight:600">${s}</span>
+            <span>${v} (${Math.round(v/total*100)}%)</span>
+          </div>
+          <div style="height:10px;background:var(--bg2);border-radius:999px;overflow:hidden">
+            <div style="height:100%;width:${Math.round(v/total*100)}%;background:${sColors[s]||'#888'};border-radius:999px"></div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+
+  // Trend chart
+  const trend = d.trend || {};
+  const maxT = Math.max(...Object.values(trend), 1);
+  document.getElementById('trendChart').innerHTML = Object.entries(trend).map(([day,count]) => `
+    <div class="trend-bar-col">
+      <div class="trend-bar" style="height:${Math.max(4,Math.round(count/maxT*70))}px" title="${count} issues"></div>
+      <div class="trend-date">${day.split(' ')[1]}</div>
+    </div>`).join('');
+
+  // Top issues
+  const tops = d.top_issues || [];
+  document.getElementById('topIssues').innerHTML = tops.length
+    ? tops.map((i,idx)=>`
+      <div class="top-issue">
+        <div class="top-rank">#${idx+1}</div>
+        <div class="top-title">${i.title}</div>
+        <div class="top-score">${i.priority_score}</div>
+      </div>`).join('')
+    : '<div class="empty">No data</div>';
+}
+
+// ── Seed data
+async function seedData() {
+  const d = await api('/api/seed', {method:'POST'});
+  alert(`✓ Loaded ${d.seeded} sample issues! Switch to "All Issues" or "Analytics" to explore.`);
+  loadHeroStats();
+}
+
+// Load Grama Panchayats based on user's assembly
+async function loadGramaPanchayats() {
+    try {
+        console.log('Loading Grama Panchayats...');
+        
+        // Get user info to get their assembly
+        const userInfo = await api('/api/user/info');
+        console.log('User info:', userInfo);
+        
+        const userAssembly = userInfo.assembly;
+        console.log('User assembly:', userAssembly);
+        
+        if (userAssembly) {
+            const response = await fetch(`/api/grama-panchayats/${encodeURIComponent(userAssembly)}`);
+            console.log('API response status:', response.status);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const panchayats = await response.json();
+            console.log('Panchayats received:', panchayats);
+            
+            const panchayatSelect = document.getElementById('fGramaPanchayat');
+            
+            // Clear existing options except the first one
+            panchayatSelect.innerHTML = '<option value="">Select your Grama Panchayat</option>';
+            
+            panchayats.forEach(panchayat => {
+                const option = document.createElement('option');
+                option.value = panchayat;
+                option.textContent = panchayat;
+                panchayatSelect.appendChild(option);
+            });
+            
+            console.log('Panchayat options loaded successfully');
+        } else {
+            console.log('No assembly found for user');
+            // Load default panchayats if no assembly
+            const response = await fetch('/api/grama-panchayats/Default');
+            const panchayats = await response.json();
+            const panchayatSelect = document.getElementById('fGramaPanchayat');
+            
+            panchayats.forEach(panchayat => {
+                const option = document.createElement('option');
+                option.value = panchayat;
+                option.textContent = panchayat;
+                panchayatSelect.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading Grama Panchayats:', error);
+        
+        // Fallback: load default panchayats
+        try {
+            const response = await fetch('/api/grama-panchayats/Default');
+            const panchayats = await response.json();
+            const panchayatSelect = document.getElementById('fGramaPanchayat');
+            
+            panchayatSelect.innerHTML = '<option value="">Select your Grama Panchayat</option>';
+            panchayats.forEach(panchayat => {
+                const option = document.createElement('option');
+                option.value = panchayat;
+                option.textContent = panchayat;
+                panchayatSelect.appendChild(option);
+            });
+            
+            console.log('Loaded default panchayats as fallback');
+        } catch (fallbackError) {
+            console.error('Fallback also failed:', fallbackError);
+        }
+    }
+}
+
+// Init
+loadUserInfo();
+loadHeroStats();
+loadGramaPanchayats();
+</script>
+</body>
+</html>

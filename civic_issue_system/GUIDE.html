@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CivicAI — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f0e8;--bg2:#ede7d9;--bg3:#e2d9c8;
+  --ink:#1c1a15;--ink2:#4a4535;--muted:#8c8470;
+  --accent:#d4501a;--accent2:#e8722a;
+  --green:#2d7a4f;--blue:#1a5fa8;--amber:#c48a00;
+  --red:#b91c1c;--card:#ffffff;--border:#d6cfc0;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+
+/* sidebar */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--ink);
+  padding:1.5rem 0;z-index:100;overflow-y:auto}
+.s-logo{padding:0 1.4rem 1.4rem;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:.8rem}
+.s-logo-name{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:900;color:#fff}
+.s-logo-name span{color:var(--accent2)}
+.s-logo-sub{font-size:.62rem;color:rgba(255,255,255,.35);margin-top:2px}
+.s-sec{padding:.5rem 1.4rem .2rem;font-size:.58rem;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:rgba(255,255,255,.3)}
+.s-link{display:flex;align-items:center;gap:8px;padding:.5rem 1.4rem;font-size:.8rem;
+  color:rgba(255,255,255,.5);text-decoration:none;border-left:2px solid transparent;transition:all .15s}
+.s-link:hover,.s-link.active{color:#fff;border-left-color:var(--accent2);background:rgba(255,255,255,.05)}
+.s-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+.main{margin-left:220px}
+
+/* hero */
+.hero{background:var(--ink);padding:3.5rem 3.5rem 3rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-80px;top:-80px;width:300px;height:300px;
+  border-radius:50%;border:1px solid rgba(255,255,255,.04)}
+.hero-tag{font-size:.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:var(--accent2);margin-bottom:.8rem}
+.hero h1{font-family:'Fraunces',serif;font-size:2.6rem;font-weight:900;color:#fff;
+  line-height:1.2;margin-bottom:.7rem}
+.hero p{color:rgba(255,255,255,.5);font-size:.88rem;max-width:560px;line-height:1.7;margin-bottom:1.5rem}
+.hero-pills{display:flex;flex-wrap:wrap;gap:.5rem}
+.hpill{padding:4px 12px;border-radius:999px;font-size:.7rem;font-weight:600}
+.hp-o{background:rgba(212,80,26,.2);color:var(--accent2);border:1px solid rgba(212,80,26,.3)}
+.hp-g{background:rgba(45,122,79,.2);color:#5fc98a;border:1px solid rgba(45,122,79,.3)}
+.hp-b{background:rgba(26,95,168,.2);color:#7ab4f5;border:1px solid rgba(26,95,168,.3)}
+.hp-a{background:rgba(196,138,0,.2);color:#f5c842;border:1px solid rgba(196,138,0,.3)}
+
+/* content */
+.content{padding:2.5rem 3rem;max-width:960px}
+.section{margin-bottom:3.5rem;scroll-margin-top:1.5rem}
+h2{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;margin-bottom:.3rem;
+  display:flex;align-items:center;gap:.6rem}
+.sec-divider{height:1px;background:var(--border);margin-bottom:1.5rem;margin-top:.4rem}
+p{color:var(--ink2);font-size:.88rem;margin-bottom:.8rem;line-height:1.75}
+h3{font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent);margin:1.4rem 0 .7rem}
+strong{color:var(--ink);font-weight:700}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.4rem}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media(max-width:700px){.card-grid{grid-template-columns:1fr}}
+
+/* steps */
+.steps{display:flex;flex-direction:column;gap:.9rem;margin:1rem 0}
+.step{display:flex;gap:1rem;align-items:flex-start}
+.sn{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0;margin-top:2px}
+.sb{flex:1}
+.st{font-weight:700;font-size:.9rem;margin-bottom:.2rem}
+.sd{font-size:.8rem;color:var(--ink2);line-height:1.6}
+
+/* code */
+.code{background:var(--ink);border-radius:12px;overflow:hidden;margin:1rem 0}
+.code-hdr{background:#141210;border-bottom:1px solid rgba(255,255,255,.08);
+  padding:.55rem 1rem;display:flex;justify-content:space-between;align-items:center}
+.code-lang{font-size:.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent2)}
+.code-body{padding:1.1rem 1.3rem;font-family:monospace;font-size:.78rem;line-height:1.9;
+  color:rgba(255,255,255,.8);overflow-x:auto}
+.ck{color:#f5c842}.cs{color:#86efac}.cm{color:rgba(255,255,255,.35)}
+.cc{color:#7ab4f5}.cn{color:#f9a8d4}.ca{color:var(--accent2)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:var(--bg2);color:var(--muted);font-size:.62rem;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;padding:.65rem 1rem;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:.65rem 1rem;border-bottom:1px solid rgba(214,207,192,.5);color:var(--ink)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(212,80,26,.02)}
+td code{font-family:monospace;font-size:.74rem;background:var(--bg2);padding:1px 6px;
+  border-radius:4px;color:var(--accent)}
+
+/* io boxes */
+.io-pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media(max-width:640px){.io-pair{grid-template-columns:1fr}}
+.io-box{border-radius:10px;padding:1rem 1.1rem}
+.io-in{background:#e8f0fe;border:1px solid #c5d5f5}
+.io-out{background:#e6f4ea;border:1px solid #b0d9bc}
+.io-lbl{font-size:.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:.6rem;display:flex;align-items:center;gap:6px}
+.io-in .io-lbl{color:var(--blue)}
+.io-out .io-lbl{color:var(--green)}
+.io-item{font-size:.78rem;color:var(--ink2);margin-bottom:.3rem;display:flex;gap:.5rem}
+.io-key{font-weight:600;color:var(--ink);min-width:90px}
+
+/* score visual */
+.score-vis{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:1.3rem;margin:1rem 0}
+.score-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.7rem}
+.score-row:last-child{margin-bottom:0}
+.score-lbl{width:90px;font-size:.75rem;font-weight:600;color:var(--ink2);flex-shrink:0}
+.score-track{flex:1;height:22px;background:var(--bg2);border-radius:7px;overflow:hidden;position:relative}
+.score-fill{height:100%;border-radius:7px;display:flex;align-items:center;padding-left:10px;
+  font-size:.68rem;font-weight:700;color:#fff}
+.score-pts{font-size:.72rem;font-weight:700;color:var(--muted);min-width:45px;text-align:right}
+
+/* flow diagram */
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:1.2rem;margin:1rem 0}
+.fb{background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:.45rem .9rem;font-size:.74rem;font-weight:500;text-align:center;white-space:nowrap}
+.fb.accent{border-color:var(--accent);color:var(--accent);background:#fef0ec}
+.fb.green{border-color:var(--green);color:var(--green);background:#e6f4ea}
+.fb.blue{border-color:var(--blue);color:var(--blue);background:#e8f0fe}
+.fb.amber{border-color:var(--amber);color:var(--amber);background:#fef9e6}
+.farr{color:var(--muted);font-size:1.1rem}
+
+/* alert boxes */
+.note{border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0;font-size:.82rem;
+  display:flex;gap:.7rem;line-height:1.6}
+.note-tip{background:#e6f4ea;border:1px solid #b0d9bc}
+.note-info{background:#e8f0fe;border:1px solid #c5d5f5}
+.note-warn{background:#fff8e6;border:1px solid #f5d78e}
+.note-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.note-body{flex:1;color:var(--ink2)}
+.note-body strong{display:block;margin-bottom:.2rem;color:var(--ink)}
+
+/* category pills */
+.cat-pills{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.cat-pill{padding:5px 12px;border-radius:8px;font-size:.73rem;font-weight:600}
+
+/* scenario cards */
+.scenario{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:1.2rem;margin-bottom:.8rem;display:flex;gap:1rem}
+.sc-num{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:900;color:var(--accent);
+  flex-shrink:0;min-width:32px}
+.sc-body{}
+.sc-title{font-weight:700;font-size:.9rem;margin-bottom:.3rem}
+.sc-desc{font-size:.78rem;color:var(--ink2);line-height:1.55}
+.sc-io{margin-top:.6rem;background:var(--bg2);border-radius:8px;padding:.6rem .9rem;
+  font-family:monospace;font-size:.72rem;color:var(--ink2);line-height:1.8}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.content{padding:1.5rem}.hero{padding:2rem}}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="s-logo">
+    <div class="s-logo-name">Civic<span>AI</span></div>
+    <div class="s-logo-sub">// complete project guide</div>
+  </div>
+  <div class="s-sec">Setup</div>
+  <a href="#install" class="s-link"><span class="s-dot"></span>Installation</a>
+  <a href="#run" class="s-link"><span class="s-dot"></span>How to Run</a>
+  <a href="#structure" class="s-link"><span class="s-dot"></span>File Structure</a>
+  <div class="s-sec">The AI</div>
+  <a href="#what" class="s-link"><span class="s-dot"></span>What It Does</a>
+  <a href="#classify" class="s-link"><span class="s-dot"></span>Classification</a>
+  <a href="#scoring" class="s-link"><span class="s-dot"></span>Priority Scoring</a>
+  <a href="#sentiment" class="s-link"><span class="s-dot"></span>Sentiment</a>
+  <div class="s-sec">Usage</div>
+  <a href="#io" class="s-link"><span class="s-dot"></span>Inputs & Outputs</a>
+  <a href="#api" class="s-link"><span class="s-dot"></span>API Reference</a>
+  <a href="#scenarios" class="s-link"><span class="s-dot"></span>Test Scenarios</a>
+  <a href="#extend" class="s-link"><span class="s-dot"></span>Extend It</a>
+</nav>
+
+<div class="main">
+<div class="hero">
+  <div class="hero-tag">📖 Complete Project Guide</div>
+  <h1>CivicAI — Everything<br>You Need to Know</h1>
+  <p>How to install, run, understand, and extend the AI-Powered Civic Issue Reporting & Prioritization System.</p>
+  <div class="hero-pills">
+    <span class="hpill hp-o">Python + Flask</span>
+    <span class="hpill hp-g">NLP Classification</span>
+    <span class="hpill hp-b">Priority Scoring</span>
+    <span class="hpill hp-a">Data Analytics</span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══ WHAT IT DOES ════════════════════════════════════════════════════════ -->
+<div class="section" id="what">
+  <h2>🏛️ What Does This Project Do?</h2>
+  <div class="sec-divider"></div>
+  <p>Imagine citizens in a city reporting problems — broken roads, water leaks, power cuts. Normally, complaints pile up and officials don't know which to fix first. <strong>CivicAI solves this.</strong></p>
+
+  <div class="flow">
+    <div class="fb accent">Citizen reports issue</div>
+    <div class="farr">→</div>
+    <div class="fb">AI reads it</div>
+    <div class="farr">→</div>
+    <div class="fb blue">Classifies category</div>
+    <div class="farr">→</div>
+    <div class="fb amber">Scores priority 0–100</div>
+    <div class="farr">→</div>
+    <div class="fb green">Officials resolve by rank</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card"><strong>🧠 AI Auto-Classification</strong><br><p style="margin-top:.5rem">The system reads your report text and automatically decides: is this a road problem? Water issue? Electricity fault? No manual tagging needed.</p></div>
+    <div class="card"><strong>📊 Priority Scoring</strong><br><p style="margin-top:.5rem">Each issue gets a 0–100 score based on category severity, urgent keywords, description detail, and the ward's historical risk level.</p></div>
+    <div class="card"><strong>👍 Community Upvoting</strong><br><p style="margin-top:.5rem">Citizens upvote issues they care about. Each upvote adds to the priority score — making popular problems rise to the top.</p></div>
+    <div class="card"><strong>📈 Analytics Dashboard</strong><br><p style="margin-top:.5rem">Live charts show category breakdowns, status tracking, 7-day reporting trends, and top priority issues — giving officials data-driven insights.</p></div>
+  </div>
+</div>
+
+<!-- ══ INSTALL ═════════════════════════════════════════════════════════════ -->
+<div class="section" id="install">
+  <h2>⚙️ Installation</h2>
+  <div class="sec-divider"></div>
+  <p>Only one dependency — Flask. No database setup. No configuration files.</p>
+
+  <h3>Requirements</h3>
+  <p>Python 3.8 or higher. Check with:</p>
+  <div class="code">
+    <div class="code-hdr"><span class="code-lang">Terminal</span></div>
+    <div class="code-body">python --version   <span class="cm"># should say 3.8+</span></div>
+  </div>
+
+  <h3>Install & Setup</h3>
+  <div class="code">
+    <div class="code-hdr"><span class="code-lang">Terminal</span></div>
+    <div class="code-body"><span class="cm"># Step 1: Unzip the project</span>
+unzip civic_issue_system.zip
+cd civic_issue_system
+
+<span class="cm"># Step 2: Install Flask (only dependency)</span>
+pip install flask
+
+<span class="cm"># OR use requirements.txt</span>
+pip install -r requirements.txt</div>
+  </div>
+</div>
+
+<!-- ══ HOW TO RUN ══════════════════════════════════════════════════════════ -->
+<div class="section" id="run">
+  <h2>▶️ How to Run</h2>
+  <div class="sec-divider"></div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="sn">1</div>
+      <div class="sb">
+        <div class="st">Start the server</div>
+        <div class="code" style="margin-top:.5rem">
+          <div class="code-hdr"><span class="code-lang">Terminal</span></div>
+          <div class="code-body">python app.py
+
+<span class="cm"># Output:</span>
+<span class="cs">  CivicAI running → http://127.0.0.1:5000</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="sn">2</div>
+      <div class="sb">
+        <div class="st">Open your browser</div>
+        <div class="sd">Navigate to <strong>http://127.0.0.1:5000</strong> — you'll see the CivicAI dashboard with 4 tabs.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="sn">3</div>
+      <div class="sb">
+        <div class="st">Load sample data (recommended first step)</div>
+        <div class="sd">Click <strong>"Load Sample Data"</strong> on the Report tab. This adds 20 realistic civic issues across all categories. Then explore the Issues and Analytics tabs to see everything working.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="sn">4</div>
+      <div class="sb">
+        <div class="st">Submit your own issue</div>
+        <div class="sd">Fill in the title + description. The AI will instantly classify it and show you the priority score, category, estimated resolution time, and sentiment — all computed automatically.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note note-tip">
+    <span class="note-icon">💡</span>
+    <div class="note-body"><strong>Data persists!</strong> All issues are saved to <code>issues.json</code> in the same folder. Restart the server and your data is still there.</div>
+  </div>
+</div>
+
+<!-- ══ STRUCTURE ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="structure">
+  <h2>📁 File Structure</h2>
+  <div class="sec-divider"></div>
+
+  <div class="code">
+    <div class="code-hdr"><span class="code-lang">Project Tree</span></div>
+    <div class="code-body"><span class="ca">civic_issue_system/</span>
+│
+├── <span class="ck">app.py</span>           <span class="cm">← Flask server + all REST API routes</span>
+│                    <span class="cm">  Calls analyzer.py for AI, data_store.py for saving</span>
+│
+├── <span class="ck">analyzer.py</span>      <span class="cm">← THE AI ENGINE (most important file)</span>
+│                    <span class="cm">  classify(), priority_score(), sentiment()</span>
+│
+├── <span class="ck">data_store.py</span>    <span class="cm">← Simple JSON read/write storage layer</span>
+│                    <span class="cm">  Replace with PostgreSQL for production</span>
+│
+├── <span class="ck">ui.html</span>          <span class="cm">← Full web UI (served by Flask)</span>
+│                    <span class="cm">  4 tabs: Report, Issues, Analytics, Guide</span>
+│
+├── <span class="cs">issues.json</span>      <span class="cm">← Auto-created when first issue is saved</span>
+│
+├── requirements.txt
+└── README.md</div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>File</th><th>Lines</th><th>What It Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>app.py</code></td><td>~160</td><td>Flask web server. Defines 6 API routes. Calls analyzer for AI, data_store for persistence.</td></tr>
+        <tr><td><code>analyzer.py</code></td><td>~130</td><td>The brain. NLP classifier, multi-factor scorer, sentiment analyzer, resolution estimator.</td></tr>
+        <tr><td><code>data_store.py</code></td><td>~45</td><td>Reads/writes issues.json. Acts like a mini-database.</td></tr>
+        <tr><td><code>ui.html</code></td><td>~380</td><td>Complete frontend — form, issue list, analytics charts, guide. All in one file.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ CLASSIFICATION ══════════════════════════════════════════════════════ -->
+<div class="section" id="classify">
+  <h2>🧠 How AI Classification Works</h2>
+  <div class="sec-divider"></div>
+  <p>The <code>classify()</code> function in <code>analyzer.py</code> uses <strong>keyword frequency matching</strong> — a foundational NLP technique. No external libraries needed.</p>
+
+  <h3>The 10 Categories</h3>
+  <div class="cat-pills">
+    <span class="cat-pill" style="background:#fef0ec;color:var(--accent)">🛣️ Roads & Potholes</span>
+    <span class="cat-pill" style="background:#e8f0fe;color:var(--blue)">💧 Water & Sewage</span>
+    <span class="cat-pill" style="background:#fef9e6;color:var(--amber)">⚡ Electricity</span>
+    <span class="cat-pill" style="background:#e6f4ea;color:var(--green)">🗑️ Garbage & Sanitation</span>
+    <span class="cat-pill" style="background:#f0e9ff;color:#6b3fa0">🌳 Environment & Parks</span>
+    <span class="cat-pill" style="background:#fee2e2;color:var(--red)">🚨 Public Safety</span>
+    <span class="cat-pill" style="background:#f0f9ff;color:#0369a1">🏗️ Construction</span>
+    <span class="cat-pill" style="background:#fdf4ff;color:#9333ea">🚌 Public Transport</span>
+    <span class="cat-pill" style="background:#f0fdf4;color:#166534">🏥 Health & Hospitals</span>
+    <span class="cat-pill" style="background:var(--bg2);color:var(--muted)">📦 Other</span>
+  </div>
+
+  <h3>How It Works (Step by Step)</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="sn">1</div>
+      <div class="sb"><div class="st">Lowercase the text</div><div class="sd">"Large POTHOLE on MG Road" → "large pothole on mg road"</div></div>
+    </div>
+    <div class="step">
+      <div class="sn">2</div>
+      <div class="sb"><div class="st">Count keyword matches per category</div><div class="sd">Roads keywords: ["pothole", "road", "asphalt"...] — "pothole" ✓, "road" ✓ → score: 2<br>Water keywords: ["water", "pipe"...] — no matches → score: 0</div></div>
+    </div>
+    <div class="step">
+      <div class="sn">3</div>
+      <div class="sb"><div class="st">Pick highest-scoring category</div><div class="sd">Roads score 2 > all others → Category = "Roads & Potholes"</div></div>
+    </div>
+  </div>
+
+  <div class="code">
+    <div class="code-hdr"><span class="code-lang">analyzer.py — classify()</span></div>
+    <div class="code-body"><span class="ck">def</span> <span class="cc">classify</span>(self, text: str) -> str:
+    text_lower = text.lower()
+    scores = {}
+    <span class="ck">for</span> category, keywords <span class="ck">in</span> CATEGORY_KEYWORDS.items():
+        <span class="cm"># count how many keywords appear in the report text</span>
+        score = <span class="cn">sum</span>(1 <span class="ck">for</span> kw <span class="ck">in</span> keywords <span class="ck">if</span> kw <span class="ck">in</span> text_lower)
+        scores[category] = score
+    best = <span class="cn">max</span>(scores, key=scores.get)
+    <span class="ck">return</span> best <span class="ck">if</span> scores[best] > 0 <span class="ck">else</span> <span class="cs">"Other"</span></div>
+  </div>
+
+  <div class="note note-info">
+    <span class="note-icon">ℹ️</span>
+    <div class="note-body"><strong>Want better classification?</strong> You can swap this with a transformer model (BERT, DistilBERT) from HuggingFace for near-perfect accuracy. The function signature stays the same — just replace the body.</div>
+  </div>
+</div>
+
+<!-- ══ PRIORITY SCORING ════════════════════════════════════════════════════ -->
+<div class="section" id="scoring">
+  <h2>📊 Priority Scoring Explained</h2>
+  <div class="sec-divider"></div>
+  <p>Every issue gets a score from <strong>0 to 100</strong> based on 4 factors. Higher score = more urgent = gets fixed sooner.</p>
+
+  <h3>The 4 Scoring Factors</h3>
+  <div class="score-vis">
+    <div class="score-row">
+      <div class="score-lbl">Category Weight</div>
+      <div class="score-track"><div class="score-fill" style="width:25%;background:var(--accent)">+25 max</div></div>
+      <div class="score-pts">0–25 pts</div>
+    </div>
+    <div class="score-row">
+      <div class="score-lbl">Urgency Keywords</div>
+      <div class="score-track"><div class="score-fill" style="width:35%;background:var(--blue)">+12–35 pts</div></div>
+      <div class="score-pts">0–35 pts</div>
+    </div>
+    <div class="score-row">
+      <div class="score-lbl">Description Length</div>
+      <div class="score-track"><div class="score-fill" style="width:10%;background:var(--green)">+10</div></div>
+      <div class="score-pts">0–10 pts</div>
+    </div>
+    <div class="score-row">
+      <div class="score-lbl">Ward Risk Factor</div>
+      <div class="score-track"><div class="score-fill" style="width:50%;background:var(--amber)">× 0.9 to 1.5</div></div>
+      <div class="score-pts">multiplier</div>
+    </div>
+  </div>
+
+  <h3>Factor 1 — Category Base Weight</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Category</th><th>Base Weight</th><th>Why Higher?</th></tr></thead>
+      <tbody>
+        <tr><td>Public Safety</td><td><strong>25</strong></td><td>Direct threat to life</td></tr>
+        <tr><td>Health & Hospitals</td><td><strong>24</strong></td><td>Medical emergencies</td></tr>
+        <tr><td>Water & Sewage</td><td><strong>22</strong></td><td>Essential service disruption</td></tr>
+        <tr><td>Electricity</td><td><strong>20</strong></td><td>Critical infrastructure</td></tr>
+        <tr><td>Roads & Potholes</td><td>18</td><td>Accident risk</td></tr>
+        <tr><td>Garbage & Sanitation</td><td>15</td><td>Health hazard over time</td></tr>
+        <tr><td>Other</td><td>10</td><td>Unknown / general</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Factor 2 — Urgency Keyword Detection</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Level</th><th>Example Keywords</th><th>Points Added</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--red);font-weight:700">Critical</td><td>"accident", "fire", "collapse", "death", "emergency"</td><td><strong>+12</strong></td></tr>
+        <tr><td style="color:var(--amber);font-weight:700">High</td><td>"school", "children", "hospital", "every day", "weeks"</td><td><strong>+8</strong></td></tr>
+        <tr><td style="color:var(--blue);font-weight:700">Medium</td><td>"broken", "missing", "unsafe", "overflow"</td><td><strong>+4</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Factor 3 — Description Length</h3>
+  <p>More words = more concern. A detailed description signals a serious problem.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Word Count</th><th>Points</th></tr></thead>
+      <tbody>
+        <tr><td>> 30 words</td><td>+10</td></tr>
+        <tr><td>15–30 words</td><td>+6</td></tr>
+        <tr><td>5–15 words</td><td>+3</td></tr>
+        <tr><td>< 5 words</td><td>0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Factor 4 — Ward Vulnerability Multiplier</h3>
+  <p>Some wards have historically more issues. Issues from higher-risk wards are weighted more.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Ward</th><th>Multiplier</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td>Ward 6</td><td><strong>× 1.5</strong></td><td>Score boosted by 50%</td></tr>
+        <tr><td>Ward 5</td><td>× 1.4</td><td>Score boosted by 40%</td></tr>
+        <tr><td>Ward 3</td><td>× 1.3</td><td>Score boosted by 30%</td></tr>
+        <tr><td>Ward 7</td><td>× 0.9</td><td>Score slightly reduced</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Final Priority Labels</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Score Range</th><th>Label</th><th>Resolution Speed</th></tr></thead>
+      <tbody>
+        <tr><td><strong style="color:var(--red)">75–100</strong></td><td>🔴 Critical</td><td>0.5× base time (fastest)</td></tr>
+        <tr><td><strong style="color:#92400e">55–74</strong></td><td>🟡 High</td><td>0.75× base time</td></tr>
+        <tr><td><strong style="color:var(--blue)">35–54</strong></td><td>🔵 Medium</td><td>1× base time (normal)</td></tr>
+        <tr><td><strong style="color:var(--green)">0–34</strong></td><td>🟢 Low</td><td>1.5× base time (slowest)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ SENTIMENT ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="sentiment">
+  <h2>😤 Sentiment Analysis</h2>
+  <div class="sec-divider"></div>
+  <p>The system also reads the <em>emotional tone</em> of each report. This helps officials identify the most frustrated citizens first and respond empathetically.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Sentiment</th><th>Trigger Words</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><strong>😠 Frustrated</strong></td><td>"terrible", "worst", "pathetic", "no action", "ignored", "shame"</td><td>Citizen is angry — has complained before with no response</td></tr>
+        <tr><td><strong>😟 Concerned</strong></td><td>"dangerous", "children", "health", "accident", "urgent", "risk"</td><td>Citizen is worried about safety — high-empathy response needed</td></tr>
+        <tr><td><strong>😊 Positive</strong></td><td>"thank", "improved", "fixed", "appreciate", "resolved"</td><td>Positive feedback — good for tracking what works</td></tr>
+        <tr><td><strong>😐 Neutral</strong></td><td>(no emotional words found)</td><td>Factual report — routine processing</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ I/O ══════════════════════════════════════════════════════════════════ -->
+<div class="section" id="io">
+  <h2>↕️ Inputs & Outputs (Every Action)</h2>
+  <div class="sec-divider"></div>
+
+  <h3>1. Submit a New Issue</h3>
+  <div class="io-pair">
+    <div class="io-box io-in">
+      <div class="io-lbl">📥 INPUT (you type)</div>
+      <div class="io-item"><span class="io-key">title *</span> Short name of the issue</div>
+      <div class="io-item"><span class="io-key">description *</span> Full description</div>
+      <div class="io-item"><span class="io-key">location</span> Street/landmark</div>
+      <div class="io-item"><span class="io-key">ward</span> Ward 1–9</div>
+      <div class="io-item"><span class="io-key">reported_by</span> Your name</div>
+    </div>
+    <div class="io-box io-out">
+      <div class="io-lbl">📤 OUTPUT (AI returns)</div>
+      <div class="io-item"><span class="io-key">category</span> Detected category</div>
+      <div class="io-item"><span class="io-key">priority_score</span> 0–100 score</div>
+      <div class="io-item"><span class="io-key">priority_label</span> Critical/High/Medium/Low</div>
+      <div class="io-item"><span class="io-key">estimated_days</span> Days to resolution</div>
+      <div class="io-item"><span class="io-key">sentiment</span> Emotional tone</div>
+      <div class="io-item"><span class="io-key">id</span> Unique issue ID</div>
+    </div>
+  </div>
+
+  <div class="code">
+    <div class="code-hdr"><span class="code-lang">Example JSON Response</span></div>
+    <div class="code-body">{
+  <span class="cs">"id"</span>: <span class="cn">7</span>,
+  <span class="cs">"title"</span>: <span class="cs">"Large pothole on MG Road"</span>,
+  <span class="cs">"category"</span>: <span class="cs">"Roads & Potholes"</span>,
+  <span class="cs">"priority_score"</span>: <span class="cn">62</span>,
+  <span class="cs">"priority_label"</span>: <span class="cs">"High"</span>,
+  <span class="cs">"estimated_days"</span>: <span class="cn">5</span>,
+  <span class="cs">"sentiment"</span>: <span class="cs">"Concerned"</span>,
+  <span class="cs">"status"</span>: <span class="cs">"Open"</span>,
+  <span class="cs">"upvotes"</span>: <span class="cn">0</span>,
+  <span class="cs">"message"</span>: <span class="cs">"Issue reported successfully!"</span>
+}</div>
+  </div>
+
+  <h3>2. List Issues (with Filters)</h3>
+  <div class="io-pair">
+    <div class="io-box io-in">
+      <div class="io-lbl">📥 QUERY PARAMS</div>
+      <div class="io-item"><span class="io-key">category</span> Filter by category name</div>
+      <div class="io-item"><span class="io-key">status</span> Open/In Progress/Resolved</div>
+      <div class="io-item"><span class="io-key">ward</span> Ward 1–9</div>
+      <div class="io-item"><span class="io-key">sort_by</span> priority / date / upvotes</div>
+    </div>
+    <div class="io-box io-out">
+      <div class="io-lbl">📤 OUTPUT</div>
+      <div class="io-item"><span class="io-key">Array</span> Sorted list of issue objects</div>
+      <div class="io-item"><span class="io-key">Default sort</span> Highest priority first</div>
+    </div>
+  </div>
+
+  <h3>3. Analytics</h3>
+  <div class="io-pair">
+    <div class="io-box io-in">
+      <div class="io-lbl">📥 INPUT</div>
+      <div class="io-item"><span class="io-key">None</span> No parameters needed</div>
+      <div class="io-item"><span class="io-key">GET</span> /api/analytics</div>
+    </div>
+    <div class="io-box io-out">
+      <div class="io-lbl">📤 OUTPUT</div>
+      <div class="io-item"><span class="io-key">total</span> Total issues count</div>
+      <div class="io-item"><span class="io-key">category_counts</span> Per-category breakdown</div>
+      <div class="io-item"><span class="io-key">status_counts</span> Open/Resolved counts</div>
+      <div class="io-item"><span class="io-key">avg_priority</span> Average score</div>
+      <div class="io-item"><span class="io-key">trend</span> Issues per day (7 days)</div>
+      <div class="io-item"><span class="io-key">top_issues</span> Top 5 by priority</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ API ════════════════════════════════════════════════════════════════ -->
+<div class="section" id="api">
+  <h2>🔌 API Reference</h2>
+  <div class="sec-divider"></div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Endpoint</th><th>What It Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST</code></td><td><code>/api/report</code></td><td>Submit a new issue → AI classifies + scores it</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/issues</code></td><td>Get all issues with optional filter + sort params</td></tr>
+        <tr><td><code>POST</code></td><td><code>/api/issues/:id/upvote</code></td><td>Upvote an issue → boosts its priority score by 2</td></tr>
+        <tr><td><code>PATCH</code></td><td><code>/api/issues/:id/status</code></td><td>Change status: Open → In Progress → Resolved</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/analytics</code></td><td>Get dashboard stats, charts data, top issues</td></tr>
+        <tr><td><code>POST</code></td><td><code>/api/seed</code></td><td>Load 20 sample issues for demonstration</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Test with curl</h3>
+  <div class="code">
+    <div class="code-hdr"><span class="code-lang">Terminal</span></div>
+    <div class="code-body"><span class="cm"># Submit a new issue</span>
+curl -X POST http://localhost:5000/api/report \
+  -H <span class="cs">"Content-Type: application/json"</span> \
+  -d <span class="cs">'{"title":"Pothole on MG Road","description":"Large dangerous pothole near school causing accidents for 2 weeks","location":"MG Road","ward":"Ward 3","reported_by":"Ravi"}'</span>
+
+<span class="cm"># Get all high-priority open issues, sorted by score</span>
+curl <span class="cs">"http://localhost:5000/api/issues?status=Open&sort_by=priority"</span>
+
+<span class="cm"># Upvote issue ID 3</span>
+curl -X POST http://localhost:5000/api/issues/3/upvote
+
+<span class="cm"># Mark issue 3 as In Progress</span>
+curl -X PATCH http://localhost:5000/api/issues/3/status \
+  -H <span class="cs">"Content-Type: application/json"</span> \
+  -d <span class="cs">'{"status":"In Progress"}'</span>
+
+<span class="cm"># Load 20 sample issues</span>
+curl -X POST http://localhost:5000/api/seed</div>
+  </div>
+</div>
+
+<!-- ══ SCENARIOS ═══════════════════════════════════════════════════════════ -->
+<div class="section" id="scenarios">
+  <h2>🧪 Test Scenarios — Try These!</h2>
+  <div class="sec-divider"></div>
+  <p>These show every feature of the system in action.</p>
+
+  <div class="scenario">
+    <div class="sc-num">A</div>
+    <div class="sc-body">
+      <div class="sc-title">High-Priority Auto-Detection</div>
+      <div class="sc-desc">Submit this report and watch the AI give it a Critical score automatically:</div>
+      <div class="sc-io">Title: "Gas pipe burst near school causing fire risk"<br>Description: "There is a dangerous gas leak near St. Mary's school. Children are at risk of accident or explosion. The leak has been going on since yesterday morning and nobody has taken any action. This is an emergency."<br>Ward: Ward 6<br><br>→ Expected: Category=Public Safety, Score≥75, Label=Critical, Sentiment=Frustrated</div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="sc-num">B</div>
+    <div class="sc-body">
+      <div class="sc-title">Low-Priority Detection</div>
+      <div class="sc-desc">Compare the same category issue with minimal description:</div>
+      <div class="sc-io">Title: "Pothole"<br>Description: "Small hole."<br>Ward: Ward 7<br><br>→ Expected: Category=Roads, Score≤30, Label=Low, Estimated=10+ days</div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="sc-num">C</div>
+    <div class="sc-body">
+      <div class="sc-title">Community Upvoting Raises Priority</div>
+      <div class="sc-desc">After loading sample data, go to Issues tab → find a Medium priority issue → click 👍 multiple times. Watch the priority score climb and eventually cross into High.</div>
+      <div class="sc-io">Each upvote: +2 to priority score<br>5 upvotes: Medium (40) → Medium (50)<br>10 upvotes: Medium (40) → High (60)</div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="sc-num">D</div>
+    <div class="sc-body">
+      <div class="sc-title">Filter by Ward + Category</div>
+      <div class="sc-desc">Go to Issues tab → select "Water & Sewage" category + "Ward 5" → see only relevant issues sorted by priority. This simulates how a Ward 5 water department would use the system.</div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="sc-num">E</div>
+    <div class="sc-body">
+      <div class="sc-title">Analytics After Seeding</div>
+      <div class="sc-desc">Click "Load Sample Data" → switch to Analytics tab → see live bar charts, status breakdown, 7-day trend. The trend chart shows how many issues were reported each day this week.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EXTEND ══════════════════════════════════════════════════════════════ -->
+<div class="section" id="extend">
+  <h2>🔧 How to Extend the Project</h2>
+  <div class="sec-divider"></div>
+
+  <div class="card-grid">
+    <div class="card">
+      <strong>🗄️ Add a Real Database</strong>
+      <p style="margin-top:.5rem;font-size:.8rem">Replace <code>data_store.py</code> with SQLAlchemy + PostgreSQL. The app.py code won't change — just swap the DataStore class.</p>
+      <div class="code" style="margin-top:.6rem">
+        <div class="code-hdr"><span class="code-lang">Install</span></div>
+        <div class="code-body">pip install flask-sqlalchemy psycopg2</div>
+      </div>
+    </div>
+    <div class="card">
+      <strong>🤖 Better AI with Transformers</strong>
+      <p style="margin-top:.5rem;font-size:.8rem">Replace the keyword classifier with a fine-tuned BERT model for near-perfect accuracy on any civic issue text.</p>
+      <div class="code" style="margin-top:.6rem">
+        <div class="code-hdr"><span class="code-lang">Install</span></div>
+        <div class="code-body">pip install transformers torch</div>
+      </div>
+    </div>
+    <div class="card">
+      <strong>🗺️ Add Map View</strong>
+      <p style="margin-top:.5rem;font-size:.8rem">Add latitude/longitude to the issue model and use Leaflet.js to show a real heatmap of issues in the city.</p>
+      <div class="code" style="margin-top:.6rem">
+        <div class="code-hdr"><span class="code-lang">CDN in ui.html</span></div>
+        <div class="code-body">leaflet.js (free, open source)</div>
+      </div>
+    </div>
+    <div class="card">
+      <strong>📸 Photo Uploads</strong>
+      <p style="margin-top:.5rem;font-size:.8rem">Let citizens attach photos to issues. Use Flask's file upload handling and store in a folder or S3 bucket.</p>
+      <div class="code" style="margin-top:.6rem">
+        <div class="code-hdr"><span class="code-lang">Install</span></div>
+        <div class="code-body">pip install flask-uploads</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Add a New Category</h3>
+  <p>Open <code>analyzer.py</code> and add to the <code>CATEGORY_KEYWORDS</code> dict:</p>
+  <div class="code">
+    <div class="code-hdr"><span class="code-lang">analyzer.py</span></div>
+    <div class="code-body">CATEGORY_KEYWORDS = {
+    ...existing categories...,
+
+    <span class="cm"># Add your new category:</span>
+    <span class="cs">"Education"</span>: [
+        <span class="cs">"school"</span>, <span class="cs">"teacher"</span>, <span class="cs">"classroom"</span>,
+        <span class="cs">"student"</span>, <span class="cs">"college"</span>, <span class="cs">"education"</span>,
+    ],
+}</div>
+  </div>
+
+  <div class="note note-tip">
+    <span class="note-icon">🎯</span>
+    <div class="note-body"><strong>This is a complete data science project!</strong> It covers NLP (text classification), scoring algorithms (multi-factor models), data persistence, REST APIs, and data visualization — all core data science + backend skills.</div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+const links = document.querySelectorAll('.s-link');
+const sections = document.querySelectorAll('.section');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) cur = s.id; });
+  links.forEach(l => {
+    l.classList.remove('active');
+    if (l.getAttribute('href') === '#' + cur) l.classList.add('active');
+  });
+}, {passive:true});
+</script>
+</body>
+</html>
